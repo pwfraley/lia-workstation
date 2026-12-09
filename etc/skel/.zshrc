@@ -105,10 +105,10 @@ source $ZSH/oh-my-zsh.sh
 export TERM=xterm-256color
 
 # EZA ls aliases
-alias ls="eza --icons"
-alias ll="eza -lh --icons"
-alias la="eza -lah --icons --git"
-alias tree="eza --tree --icons --level 2"
+alias ls="eza --icons=auto"
+alias ll="eza -lh --icons=auto"
+alias la="eza -lah --icons=auto --git"
+alias tree="eza --tree --icons=auto --level 2"
 compdef eza=ls
 
 eval "$(starship init zsh)"
