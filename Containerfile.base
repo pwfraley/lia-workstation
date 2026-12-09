@@ -80,8 +80,6 @@ RUN dnf5 group install -y development-tools && dnf5 -y install meson glib2-devel
     git clone https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator.git /usr/share/gnome-shell/extensions/clipboard-indicator@tudmotu.com && \
     rm -rf /usr/share/gnome-shell/extensions/clipboard-indicator@tudmotu.com/.git && \
     glib-compile-schemas /usr/share/gnome-shell/extensions/clipboard-indicator@tudmotu.com/schemas && \
-    git clone https://github.com/neuromorph/openbar.git /usr/share/gnome-shell/extensions/openbar@neuromorph && \
-    rm -rf /usr/share/gnome-shell/extensions/openbar@neuromorph/.git && \
     dnf5 -y remove meson glib2-devel sassc cmake dbus-devel 7zip-standalone-all ninja-build && \
     rm -rf /usr/share/gnome-shell/extensions/tmp && \
     dnf5 group remove -y development-tools && \
