@@ -61,6 +61,10 @@ RUN dnf5 install -y cabextract && \
     fc-cache -f
 
 # Install tooling
+# dash-to-panel-Patch: verhindert den Absturz beim Ein-/Ausstecken eines Monitors
+# (siehe Patch-Kopf). Lässt er sich nicht mehr anwenden, bricht der Build bewusst
+# ab: dann prüfen, ob upstream den Fehler behoben hat, und den Patch entfernen.
+COPY patches/dash-to-panel-hotcorner.patch /tmp/
 RUN dnf5 group install -y development-tools && dnf5 -y install meson glib2-devel sassc cmake dbus-devel 7zip-standalone-all ninja-build && \
     git clone https://github.com/vinceliuice/Tela-circle-icon-theme.git && \
     cd Tela-circle-icon-theme && \
@@ -77,9 +81,10 @@ RUN dnf5 group install -y development-tools && dnf5 -y install meson glib2-devel
     rm -rf AlphabeticalAppGrid@stuarthayhurst && \
     git clone https://github.com/home-sweet-gnome/dash-to-panel.git && \
     cd dash-to-panel && \
+    git apply /tmp/dash-to-panel-hotcorner.patch && \
     make DESTDIR=/ install && \
     cd .. && \
-    rm -rf dash-to-panel && \
+    rm -rf dash-to-panel /tmp/dash-to-panel-hotcorner.patch && \
     git clone https://github.com/ubuntu/gnome-shell-extension-appindicator.git && \
     meson --prefix=/usr gnome-shell-extension-appindicator /tmp/g-s-appindicators-build && \
     ninja -C /tmp/g-s-appindicators-build install && \

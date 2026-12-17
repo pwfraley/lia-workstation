@@ -1,0 +1,26 @@
+Hot Corners ohne Panel nicht abstürzen lassen
+
+Bei einem Monitorwechsel ruft GNOME _updateHotCorners() auf, bevor
+dash-to-panel seine Panels neu angelegt hat. Für den neuen Monitor ist
+"panel" dann undefined, und der Zugriff auf panel.geom bricht GNOMEs
+Monitor-Aktualisierung ab (Panel weg, Fenster halb gezeichnet).
+Ohne Panel wird stattdessen die Höhe der GNOME-Panelbox verwendet.
+
+--- a/src/panelManager.js
++++ b/src/panelManager.js
+@@ -1006,10 +1006,13 @@ function newUpdateHotCorners() {
+       corner.setBarrierSize = (size) =>
+         Object.getPrototypeOf(corner).setBarrierSize.call(
+           corner,
+-          Math.min(size, panel.geom.gsTopPanelHeight),
++          Math.min(
++            size,
++            panel?.geom?.gsTopPanelHeight ?? Main.layoutManager.panelBox.height,
++          ),
+         )
+       corner.setBarrierSize(
+-        panel ? panel.geom.innerSize : panel.geom.gsTopPanelHeight,
++        panel ? panel.geom.innerSize : Main.layoutManager.panelBox.height,
+       )
+       this.hotCorners.push(corner)
+     } else {
