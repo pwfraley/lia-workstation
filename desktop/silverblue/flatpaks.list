@@ -1,0 +1,18 @@
+# Flatpaks, die lia-firstboot.sh beim ersten Start installiert (eine App-ID pro Zeile)
+# Auf beiden Desktops
+com.github.marhkb.Pods
+com.github.tchx84.Flatseal
+io.github.linx_systems.ClamUI
+org.onlyoffice.desktopeditors
+io.github.seadve.Kooha
+com.obsproject.Studio
+com.obsproject.Studio.Plugin.GStreamerVaapi
+com.obsproject.Studio.Plugin.Gstreamer
+de.wwwtech.gitte
+
+# Nur Silverblue (GNOME)
+com.mattjakeman.ExtensionManager
+io.github.kolunmi.Bazaar
+org.gnome.Evolution
+org.gnome.World.Secrets
+io.github.swordpuffin.rewaita

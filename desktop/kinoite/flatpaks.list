@@ -1,0 +1,14 @@
+# Flatpaks, die lia-firstboot.sh beim ersten Start installiert (eine App-ID pro Zeile)
+# Auf beiden Desktops
+com.github.marhkb.Pods
+com.github.tchx84.Flatseal
+io.github.linx_systems.ClamUI
+org.onlyoffice.desktopeditors
+io.github.seadve.Kooha
+com.obsproject.Studio
+com.obsproject.Studio.Plugin.GStreamerVaapi
+com.obsproject.Studio.Plugin.Gstreamer
+de.wwwtech.gitte
+
+# Nur Kinoite (KDE); Discover und Kontact sind bereits im Image
+org.keepassxc.KeePassXC
