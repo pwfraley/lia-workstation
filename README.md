@@ -4,7 +4,13 @@ Eine Linux Distribution für alle die nichts mit Computern am Hut haben. Einfach
 
 ## Basis
 
-Als Basis für die LIA-Workstation dient Fedora Silverblue.
+Als Basis für die LIA-Workstation dient Fedora Silverblue (GNOME) oder Fedora Kinoite (KDE Plasma).
+
+| Edition | Silverblue (GNOME) | Kinoite (KDE Plasma) |
+|---|---|---|
+| Basis | `lia-workstation` | `lia-kinoite-workstation` |
+| Office | `lia-office-workstation` | `lia-kinoite-office-workstation` |
+| Developer | `lia-developer-workstation` | `lia-kinoite-developer-workstation` |
 
 ## Kanäle (Tags)
 
@@ -53,3 +59,28 @@ Die LIA-Developer-Workstation richtet sich an Software-Developer. Sie enthält d
 ```bash
 rpm-ostree rebase ostree-unverified-registry:ghcr.io/pwfraley/lia-developer-workstation:stable
 ```
+
+### LIA-Kinoite-Editionen (KDE Plasma)
+
+Alle drei Editionen gibt es auch mit KDE Plasma statt GNOME. Der Funktionsumfang ist derselbe, nur die Desktop-Programme unterscheiden sich:
+
+| Aufgabe | Silverblue (GNOME) | Kinoite (KDE) |
+|---|---|---|
+| Programme installieren | Bazaar | Discover |
+| Mail, Kalender, Aufgaben, Kontakte | Evolution | Kontact |
+| Passwörter | Secrets | KeePassXC |
+
+#### Installation
+
+Ausgehend von einer frischen Fedora-Kinoite-Installation **einen** der Befehle ausführen:
+
+```bash
+# Basis
+rpm-ostree rebase ostree-unverified-registry:ghcr.io/pwfraley/lia-kinoite-workstation:stable
+# Office
+rpm-ostree rebase ostree-unverified-registry:ghcr.io/pwfraley/lia-kinoite-office-workstation:stable
+# Developer
+rpm-ostree rebase ostree-unverified-registry:ghcr.io/pwfraley/lia-kinoite-developer-workstation:stable
+```
+
+Ein Wechsel von einer bestehenden Silverblue-Installation wird nicht empfohlen: Die GNOME-Einstellungen bleiben im Benutzerverzeichnis zurück, und die Programme für den ersten Start werden nicht erneut installiert.
