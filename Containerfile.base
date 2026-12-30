@@ -1,6 +1,15 @@
-# Basis-Image für Fedora Silverblue (Version per Build-Arg, Standard: 44)
+# Basis-Image für Fedora Silverblue (GNOME) und Kinoite (KDE)
+# Build-Args: FEDORA_VERSION (Standard: 44), DESKTOP=silverblue|kinoite
+#
+# Aufbau: common -> desktop-silverblue oder desktop-kinoite -> Abschluss.
+# Gebaut wird nur die Desktop-Stufe, die DESKTOP auswählt.
 ARG FEDORA_VERSION=44
-FROM quay.io/fedora/fedora-silverblue:${FEDORA_VERSION}
+ARG DESKTOP=silverblue
+
+# ---------------------------------------------------------------------------
+# Gemeinsam für beide Desktops
+# ---------------------------------------------------------------------------
+FROM quay.io/fedora/fedora-${DESKTOP}:${FEDORA_VERSION} AS common
 
 # Deine gewünschten Pakete installieren
 RUN dnf5 install -y podman-compose podman-docker clamd clamav clamav-freshclam eza tmux htop lynx && \
@@ -46,7 +55,7 @@ RUN dnf5 config-manager addrepo --overwrite --from-repofile=/etc/yum.repos.d/net
 
 # RUN dnf5 install -y --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release
 
-RUN dnf5 install -y gnome-tweaks fontconfig wget chromium zsh atuin-all-users.noarch nextcloud-client syncthing kitty fastfetch neovim stow cmatrix distrobox gnome-shell-extension-pop-shell gnome-shell-extension-user-theme && dnf5 clean all
+RUN dnf5 install -y fontconfig wget chromium zsh atuin-all-users.noarch nextcloud-client syncthing kitty fastfetch neovim stow cmatrix distrobox && dnf5 clean all
 
 RUN dnf5 install -y cabextract && \
     mkdir -p /usr/share/fonts/microsoft && \
@@ -60,18 +69,44 @@ RUN dnf5 install -y cabextract && \
     dnf5 clean all && \
     fc-cache -f
 
+# Tela-Icons (git-core und gtk-update-icon-cache bringen beide Basis-Images mit)
+RUN git clone https://github.com/vinceliuice/Tela-circle-icon-theme.git && \
+    cd Tela-circle-icon-theme && \
+    ./install.sh -a -d /usr/share/icons/ && \
+    gtk-update-icon-cache -f -t /usr/share/icons && \
+    cd .. && \
+    rm -rf Tela-circle-icon-theme
+
+RUN dnf5 install -y libreoffice libreoffice-calc libreoffice-writer \
+    libreoffice-draw libreoffice-impress libreoffice-langpack-de \
+    libreoffice-opensymbol-fonts libreoffice-pdfimport libreoffice-filters \
+    && dnf5 clean all
+
+# Optional: Eigene Konfigurationen oder Skripte hinzufügen
+# COPY my-config.conf /etc/my-config.conf
+COPY usr/share/fonts/AdwaitaMonoNerdFont /usr/share/fonts/
+COPY usr/share/fonts/JetBrainsMonoNerdFont /usr/share/fonts/
+RUN fc-cache -f
+
+COPY etc/sysctl.d/90-inotify-max-user-watches.conf /etc/sysctl.d/
+COPY etc/skel/.config /etc/skel/.config
+COPY etc/skel/.zshrc /etc/skel/
+COPY etc/skel/.tmux.conf /etc/skel/
+ADD files/oh-my-zsh.tgz /etc/skel/
+
+# ---------------------------------------------------------------------------
+# Silverblue: GNOME-Extensions und GTK-Theme
+# ---------------------------------------------------------------------------
+FROM common AS desktop-silverblue
+
+RUN dnf5 install -y gnome-tweaks gnome-shell-extension-pop-shell gnome-shell-extension-user-theme && dnf5 clean all
+
 # Install tooling
 # dash-to-panel-Patch: verhindert den Absturz beim Ein-/Ausstecken eines Monitors
 # (siehe Patch-Kopf). Lässt er sich nicht mehr anwenden, bricht der Build bewusst
 # ab: dann prüfen, ob upstream den Fehler behoben hat, und den Patch entfernen.
 COPY patches/dash-to-panel-hotcorner.patch /tmp/
 RUN dnf5 group install -y development-tools && dnf5 -y install meson glib2-devel sassc cmake dbus-devel 7zip-standalone-all ninja-build && \
-    git clone https://github.com/vinceliuice/Tela-circle-icon-theme.git && \
-    cd Tela-circle-icon-theme && \
-    ./install.sh -a -d /usr/share/icons/ && \
-    gtk-update-icon-cache -f -t /usr/share/icons && \
-    cd .. && \
-    rm -rf Tela-circle-icon-theme && \
     git clone https://github.com/stuarthayhurst/alphabetical-grid-extension.git ./AlphabeticalAppGrid@stuarthayhurst && \
     cd AlphabeticalAppGrid@stuarthayhurst && \
     make build && \
@@ -99,23 +134,26 @@ RUN dnf5 group install -y development-tools && dnf5 -y install meson glib2-devel
     dnf5 autoremove -y && \
     dnf5 clean all
 
-RUN dnf5 install -y libreoffice libreoffice-calc libreoffice-writer \
-    libreoffice-draw libreoffice-impress libreoffice-langpack-de \
-    libreoffice-opensymbol-fonts libreoffice-pdfimport libreoffice-filters \
-    && dnf5 clean all
+COPY desktop/silverblue/etc/skel/ /etc/skel/
+COPY desktop/silverblue/flatpaks.list /usr/share/lia/flatpaks.list
 
-# Optional: Eigene Konfigurationen oder Skripte hinzufügen
-# COPY my-config.conf /etc/my-config.conf
-COPY usr/share/fonts/AdwaitaMonoNerdFont /usr/share/fonts/
-COPY usr/share/fonts/JetBrainsMonoNerdFont /usr/share/fonts/
-RUN fc-cache -f
+# ---------------------------------------------------------------------------
+# Kinoite: KDE-Integration
+# ---------------------------------------------------------------------------
+FROM common AS desktop-kinoite
 
-COPY etc/sysctl.d/90-inotify-max-user-watches.conf /etc/sysctl.d/
-COPY etc/skel/.config /etc/skel/.config
-COPY etc/skel/.local /etc/skel/.local
-COPY etc/skel/.zshrc /etc/skel/
-COPY etc/skel/.tmux.conf /etc/skel/
-ADD files/oh-my-zsh.tgz /etc/skel/
+# Kontact als RPM: Kinoite bringt Akonadi bereits mit, das Flatpak hätte einen
+# eigenen Akonadi unter demselben D-Bus-Namen.
+RUN dnf5 install -y kontact kmail korganizer kaddressbook kdepim-runtime kdepim-addons \
+    libreoffice-kf6 nextcloud-client-dolphin && \
+    dnf5 clean all
+
+COPY desktop/kinoite/flatpaks.list /usr/share/lia/flatpaks.list
+
+# ---------------------------------------------------------------------------
+# Abschluss für den gewählten Desktop
+# ---------------------------------------------------------------------------
+FROM desktop-${DESKTOP}
 
 COPY etc/rpm-ostreed.conf /etc/rpm-ostreed.conf
 COPY etc/systemd/system/lia-firstboot.service /etc/systemd/system/lia-firstboot.service
