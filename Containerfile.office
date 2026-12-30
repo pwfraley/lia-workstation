@@ -1,6 +1,8 @@
 # Erbt von deiner eigenen Basis (gleiche Fedora-Version wie das Basis-Image)
+# Für Kinoite: BASE_IMAGE=ghcr.io/pwfraley/lia-kinoite-workstation
 ARG FEDORA_VERSION=44
-FROM ghcr.io/pwfraley/lia-workstation:${FEDORA_VERSION}
+ARG BASE_IMAGE=ghcr.io/pwfraley/lia-workstation
+FROM ${BASE_IMAGE}:${FEDORA_VERSION}
 
 # Spezifische Pakete für Office-Arbeiten
 RUN dnf5 install -y hledger hledger-ui hledger-web fuse fuse-libs

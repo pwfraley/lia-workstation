@@ -49,7 +49,11 @@ esac
 
 case $EDITION in
 office)    pakete hledger ;;
-developer) pakete code claude-desktop virt-manager dotnet-sdk-10.0 ;;
+developer)
+    pakete code virt-manager dotnet-sdk-10.0
+    # Das Paket heißt inzwischen claude-desktop-unofficial
+    rpm -q --whatprovides claude-desktop >/dev/null || fehler "Paket fehlt: claude-desktop"
+    ;;
 esac
 
 [ "$FEHLER" -ne 0 ] || echo "ok      $DESKTOP/$EDITION"
